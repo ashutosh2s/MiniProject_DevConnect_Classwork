@@ -1,0 +1,47 @@
+<%- include('../partials/navbar') %>
+
+<div class="container" style="max-width: 600px; margin-top: 50px;">
+    <h2>Create a New Post</h2>
+    <div id="error-msg" style="color: red; margin-bottom: 10px; display: none;"></div>
+    
+    <form id="postForm">
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px;">Title</label>
+            <input type="text" id="title" required style="width: 100%; padding: 8px; box-sizing: border-box;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px;">Content</label>
+            <textarea id="content" required style="width: 100%; padding: 8px; box-sizing: border-box; height: 150px; resize: vertical;"></textarea>
+        </div>
+        <button type="submit" style="width: 100%; padding: 10px; background-color: #9b59b6; color: white; border: none; cursor: pointer;">Publish Post</button>
+    </form>
+</div>
+
+<script>
+    document.getElementById('postForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const title = document.getElementById('title').value;
+        const content = document.getElementById('content').value;
+        
+        try {
+            const res = await fetch('/api/posts', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, content })
+            });
+            const data = await res.json();
+            
+            if (data.success) {
+                window.location.href = '/dashboard';
+            } else {
+                const errorMsg = document.getElementById('error-msg');
+                errorMsg.innerText = data.message || 'Error creating post';
+                errorMsg.style.display = 'block';
+            }
+        } catch (error) {
+            console.error('Error creating post:', error);
+        }
+    });
+</script>
+
+<%- include('../partials/footer') %>

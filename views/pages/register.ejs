@@ -1,0 +1,56 @@
+<%- include('../partials/navbar') %>
+
+<div class="container" style="max-width: 400px; margin-top: 50px;">
+    <h2>Register for DevConnect</h2>
+    <div id="error-msg" style="color: red; margin-bottom: 10px; display: none;"></div>
+    
+    <form id="registerForm">
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px;">Name</label>
+            <input type="text" id="name" required style="width: 100%; padding: 8px; box-sizing: border-box;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px;">Email</label>
+            <input type="email" id="email" required style="width: 100%; padding: 8px; box-sizing: border-box;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px;">Password</label>
+            <input type="password" id="password" required style="width: 100%; padding: 8px; box-sizing: border-box;">
+        </div>
+        <button type="submit" style="width: 100%; padding: 10px; background-color: #2ecc71; color: white; border: none; cursor: pointer;">Register</button>
+    </form>
+    
+    <p style="text-align: center; margin-top: 15px;">
+        Already have an account? <a href="/login">Login</a>
+    </p>
+</div>
+
+<script>
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        
+        try {
+            const res = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email, password })
+            });
+            const data = await res.json();
+            
+            if (data.success) {
+                window.location.href = '/dashboard';
+            } else {
+                const errorMsg = document.getElementById('error-msg');
+                errorMsg.innerText = data.message || 'Registration failed';
+                errorMsg.style.display = 'block';
+            }
+        } catch (error) {
+            console.error('Error registering:', error);
+        }
+    });
+</script>
+
+<%- include('../partials/footer') %>
